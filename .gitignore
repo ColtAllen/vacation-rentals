@@ -19,7 +19,6 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
-MANIFEST
 
 # Virtual environments
 venv/
@@ -35,58 +34,43 @@ ENV/
 *~
 .DS_Store
 
-# Jupyter Notebook
-.ipynb_checkpoints
-*.ipynb_checkpoints/
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
 
-# Data files (keep structure, ignore large files)
-data/raw/*
-!data/raw/.gitkeep
+# Data files
 data/interim/*
+data/raw/*
 !data/interim/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
+!data/raw/.gitkeep
 
 # Model files
-*.pkl
-*.pickle
-*.h5
-*.hdf5
-*.joblib
-*.model
-models/
-*.ckpt
+models/*.npz
+models/*.json
+!models/.gitkeep
 
-# Reports and figures (keep structure)
+# Reports
 reports/figures/*
-!reports/figures/.gitkeep
 reports/html/*
+!reports/figures/.gitkeep
 !reports/html/.gitkeep
 
-# Environment variables
-.env
-.env.local
-
-# Logs
-*.log
-logs/
-
-# OS files
-Thumbs.db
-.DS_Store
-
-# Temporary files
-*.tmp
-*.temp
-.cache/
-
-# pytest
+# Testing
 .pytest_cache/
 .coverage
 htmlcov/
+.tox/
 
-# mypy
-.mypy_cache/
-.dmypy.json
-dmypy.json
+# Logs
+*.log
 
+# OS
+.DS_Store
+Thumbs.db
+
+# MLX specific
+*.metal
+
+# Temporary files
+test_*.png
+*.tmp
