@@ -1,11 +1,14 @@
 # Makefile for Vacation Rentals Location Retrieval Project
 
-.PHONY: help install test clean data train evaluate visualize pipeline
+.PHONY: help install test clean data train evaluate visualize pipeline precommit format lint
 
 help:
 	@echo "Vacation Rentals Location Retrieval - Available Commands:"
 	@echo ""
 	@echo "  make install     - Install dependencies"
+	@echo "  make precommit   - Install pre-commit hooks"
+	@echo "  make format      - Format code with black and isort"
+	@echo "  make lint        - Run linting checks"
 	@echo "  make test        - Run unit tests"
 	@echo "  make data        - Generate synthetic dataset"
 	@echo "  make train       - Train the model"
@@ -20,6 +23,21 @@ help:
 install:
 	pip install -r requirements.txt
 	@echo "✓ Dependencies installed"
+
+precommit:
+	pre-commit install
+	pre-commit install --hook-type commit-msg
+	@echo "✓ Pre-commit hooks installed"
+
+format:
+	black src/ tests/ scripts/
+	isort src/ tests/ scripts/
+	@echo "✓ Code formatted"
+
+lint:
+	flake8 src/ tests/ scripts/
+	mypy src/
+	@echo "✓ Linting complete"
 
 test:
 	pytest tests/ -v --cov=src --cov-report=html
@@ -69,4 +87,3 @@ clean:
 	@echo "✓ Cleaned generated files"
 
 .DEFAULT_GOAL := help
-

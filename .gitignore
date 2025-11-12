@@ -74,3 +74,6 @@ Thumbs.db
 # Temporary files
 test_*.png
 *.tmp
+
+# Pre-commit
+.pre-commit-config.yaml.backup

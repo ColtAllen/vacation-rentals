@@ -17,6 +17,9 @@ cd /Users/coltallen/Projects/vacation_rentals
 # Install dependencies
 pip install -r requirements.txt
 
+# Install pre-commit hooks (recommended for development)
+make precommit
+
 # Verify MLX installation
 python -c "import mlx.core as mx; print('✓ MLX installed')"
 ```
@@ -30,6 +33,7 @@ make pipeline
 ```
 
 This runs everything:
+
 1. Generates synthetic dataset
 2. Trains the model
 3. Evaluates performance
@@ -97,16 +101,19 @@ make test
 ## Expected Results
 
 ### Training
+
 - **Epochs**: ~30-50 (with early stopping)
 - **Time**: ~5-10 minutes on M1/M2
 - **Final Loss**: ~0.001-0.005
 
 ### Evaluation
+
 - **Booking Recall**: >70%
 - **Mean Area**: 10-50 km²
 - **Calibration (1σ)**: ~65-70%
 
 ### Files Generated
+
 ```
 data/processed/
 ├── munich_train.parquet    (~14,000 samples)
@@ -128,24 +135,28 @@ reports/figures/
 ## Troubleshooting
 
 ### Import Errors
+
 ```bash
 # Make sure src is in PYTHONPATH
 export PYTHONPATH="${PYTHONPATH}:$(pwd)/src"
 ```
 
 ### MLX Not Found
+
 ```bash
 # Reinstall MLX
 pip install --upgrade mlx
 ```
 
 ### Memory Issues
+
 ```bash
 # Reduce batch size in src/training/train.py
 # Change: batch_size=256 → batch_size=128
 ```
 
 ### Data Not Found
+
 ```bash
 # Check data files exist
 ls -lh data/raw/
@@ -155,12 +166,14 @@ ls -lh data/raw/
 ## Customization
 
 ### Change City
+
 ```python
 # In src/data/load_data.py, update paths:
 data_path = Path(...) / "data" / "raw" / "listings_paris.csv.gz"
 ```
 
 ### Adjust Model Size
+
 ```python
 # In src/models/location_model.py:
 model = LocationRetrievalModel(
@@ -170,6 +183,7 @@ model = LocationRetrievalModel(
 ```
 
 ### Tune Exploration
+
 ```python
 # In src/models/ucb_exploration.py:
 ucb = compute_ucb_area(mean, std, exploration_factor=3.0)  # More exploration
@@ -187,6 +201,9 @@ ucb = compute_ucb_area(mean, std, exploration_factor=3.0)  # More exploration
 ```bash
 make help        # Show all commands
 make install     # Install dependencies
+make precommit   # Install pre-commit hooks
+make format      # Format code (black + isort)
+make lint        # Run linting checks
 make data        # Generate dataset
 make train       # Train model
 make evaluate    # Evaluate model
@@ -207,4 +224,3 @@ make clean       # Clean generated files
 ---
 
 **Ready to go!** Run `make pipeline` to get started. 🚀
-

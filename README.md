@@ -1,5 +1,10 @@
 # Intelligent Location Retrieval for Vacation Rentals
 
+[![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit)](https://github.com/pre-commit/pre-commit)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![MLX](https://img.shields.io/badge/MLX-0.29+-orange.svg)](https://github.com/ml-explore/mlx)
+[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+
 A proof-of-concept implementation of contextual multi-armed bandit system for vacation rental search, inspired by [Airbnb's evolution from heuristics to reinforcement learning](https://medium.com/airbnb-engineering/transforming-location-retrieval-at-airbnb-a-journey-from-heuristics-to-reinforcement-learning-d33ffc4ddb8f).
 
 ## Overview
@@ -57,6 +62,10 @@ cd /Users/coltallen/Projects/vacation_rentals
 # Install dependencies
 pip install -r requirements.txt
 
+# Install pre-commit hooks (recommended)
+make precommit
+# OR: pre-commit install
+
 # Verify MLX installation
 python -c "import mlx.core as mx; print('MLX version:', mx.__version__)"
 ```
@@ -70,6 +79,7 @@ python scripts/generate_dataset.py
 ```
 
 This creates:
+
 - `data/processed/munich_train.parquet` (~14,000 samples)
 - `data/processed/munich_val.parquet` (~3,000 samples)
 - `data/processed/munich_test.parquet` (~3,000 samples)
@@ -81,6 +91,7 @@ python src/training/train.py
 ```
 
 Trains a 2-layer neural network (256 hidden units) with:
+
 - Dropout (p=0.5) for MC Dropout
 - Adam optimizer (lr=1e-4)
 - Early stopping (patience=10)
@@ -93,6 +104,7 @@ python src/evaluation/metrics.py
 ```
 
 Computes:
+
 - **Booking recall**: % of listings contained in predicted areas
 - **Area efficiency**: Mean/median area size
 - **Uncertainty calibration**: Coverage at 1σ, 2σ, 3σ
@@ -105,6 +117,7 @@ python src/training/daily_retrain.py
 ```
 
 Runs 5 cycles of:
+
 1. MC Dropout prediction (32 samples)
 2. UCB exploration (k starts at 3.0, decreases to 1.5)
 3. Simulate new bookings from explored areas
@@ -115,6 +128,21 @@ Runs 5 cycles of:
 ```bash
 pytest tests/ -v
 ```
+
+### 6. Code Quality Checks
+
+The project uses [pre-commit](https://pre-commit.com/) hooks for automated code quality:
+
+```bash
+# Run all pre-commit hooks manually
+pre-commit run --all-files
+
+# Or use make commands
+make format  # Format code with black & isort
+make lint    # Run flake8 & mypy checks
+```
+
+Hooks automatically run on `git commit` to ensure code quality.
 
 ## Technical Details
 
@@ -136,13 +164,15 @@ LocationRetrievalModel(
 ### Features
 
 **Continuous (9)**:
+
 - `search_latitude`, `search_longitude`
 - `num_guests`, `stay_length_days`
 - `price_min`, `price_max`
 - `season_cos`, `season_sin` (cyclical encoding)
 - `location_type_encoded`
 
-**Categorical (19)**: 
+**Categorical (19)**:
+
 - Property types, room types, amenities (top 15)
 
 ### Loss Function
@@ -198,6 +228,7 @@ ucb_pred = mean_pred + k * std_pred
 ## Data Source
 
 This project uses [Inside Airbnb](https://insideairbnb.com/get-the-data/) data:
+
 - **City**: Munich, Germany
 - **Listings**: ~12,800 properties
 - **Reviews**: ~226,700 (used as booking proxy)
@@ -212,10 +243,11 @@ This project uses [Inside Airbnb](https://insideairbnb.com/get-the-data/) data:
 
 ## Project Timeline
 
-**Duration**: 1-2 weeks  
+**Duration**: 1-2 weeks
 **Status**: ✅ Complete
 
 ### Completed Components
+
 - [x] Data loading and feature engineering
 - [x] Synthetic search-booking dataset generation
 - [x] MLX model with embeddings and dropout
