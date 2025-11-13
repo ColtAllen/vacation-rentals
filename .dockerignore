@@ -1,0 +1,31 @@
+# Astro .dockerignore
+
+.astro
+.git
+.env
+airflow_settings.yaml
+logs/
+*.pyc
+__pycache__/
+.pytest_cache/
+
+# Data directories (mount as volumes instead)
+data/
+mlflow/
+mlruns/
+mlartifacts/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Python
+*.egg-info/
+dist/
+build/
+
+# Models
+models/*.npz
+models/*.pth
+models/*.ckpt

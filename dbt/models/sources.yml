@@ -1,0 +1,60 @@
+# Source definitions for raw data
+
+version: 2
+
+sources:
+  - name: raw
+    description: Raw data from Inside Airbnb
+    database: main
+    schema: main
+    tables:
+      - name: listings
+        description: Raw listings data
+        columns:
+          - name: id
+            description: Unique listing identifier
+            tests:
+              - unique
+              - not_null
+          - name: name
+            description: Listing name
+          - name: host_id
+            description: Host identifier
+          - name: neighborhood
+            description: Neighborhood name
+          - name: latitude
+            description: Listing latitude
+            tests:
+              - not_null
+          - name: longitude
+            description: Listing longitude
+            tests:
+              - not_null
+          - name: room_type
+            description: Type of room/property
+          - name: property_type
+            description: Detailed property type
+          - name: price
+            description: Price per night (string with $)
+          - name: minimum_nights
+            description: Minimum nights required
+          - name: number_of_reviews
+            description: Total review count
+          - name: reviews_per_month
+            description: Average reviews per month
+          - name: availability_365
+            description: Days available per year
+
+      - name: reviews
+        description: Raw reviews data
+        columns:
+          - name: listing_id
+            description: Listing identifier
+            tests:
+              - not_null
+          - name: date
+            description: Review date
+            tests:
+              - not_null
+          - name: reviewer_id
+            description: Reviewer identifier

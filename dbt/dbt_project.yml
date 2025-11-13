@@ -1,0 +1,73 @@
+# dbt project configuration for vacation rentals ML pipeline
+
+name: 'vacation_rentals'
+version: '1.0.0'
+config-version: 2
+
+# Project paths
+profile: 'vacation_rentals'
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+# Output paths
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Model configurations
+models:
+  vacation_rentals:
+    # Staging: Clean raw data
+    staging:
+      +materialized: view
+      +schema: staging
+      +tags: ['staging']
+
+    # Features: Feature engineering
+    features:
+      +materialized: table
+      +schema: features
+      +tags: ['features']
+
+    # Exports: Parquet exports for ML
+    exports:
+      +materialized: external
+      +location: '/data/features/'
+      +format: parquet
+      +schema: exports
+      +tags: ['exports', 'ml']
+
+# Seeds configuration
+seeds:
+  vacation_rentals:
+    +schema: seeds
+    +quote_columns: false
+
+# Tests
+tests:
+  vacation_rentals:
+    +store_failures: true
+    +schema: test_results
+
+# Documentation
+vars:
+  # Project variables
+  city: 'Munich'
+  min_reviews: 5
+  search_radius_km: 10
+
+  # Feature engineering
+  embedding_dims:
+    neighborhood: 8
+    room_type: 4
+    property_type: 8
+
+  # Export settings
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15

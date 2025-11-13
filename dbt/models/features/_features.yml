@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: fct_bookings
+    description: Synthetic booking data derived from reviews
+    columns:
+      - name: booking_id
+        description: Unique booking identifier
+        tests:
+          - unique
+          - not_null
+      - name: listing_id
+        description: Booked listing
+        tests:
+          - not_null
+
+  - name: fct_searches
+    description: Synthetic search queries with spatial variation
+    columns:
+      - name: search_id
+        description: Unique search identifier
+        tests:
+          - unique
+          - not_null
+      - name: booking_id
+        description: Associated booking
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_bookings')
+              field: booking_id
+
+  - name: fct_features
+    description: Engineered features for ML training
+    columns:
+      - name: search_id
+        description: Unique search identifier
+        tests:
+          - unique
+          - not_null
+      - name: split
+        description: Train/val/test split
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['train', 'val', 'test']
+      - name: search_booking_distance_km
+        description: Distance between search and booking locations
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 0
+              max_value: 50

@@ -1,0 +1,23 @@
+# Airflow settings for Astro CLI local development
+
+airflow:
+  connections:
+    - conn_id: mlflow_tracking
+      conn_type: http
+      host: mlflow
+      port: 5000
+
+  variables:
+    data_dir: /usr/local/airflow/data
+    dbt_project_dir: /usr/local/airflow/dbt
+    ml_project_dir: /usr/local/airflow/ml
+    mlflow_tracking_uri: http://mlflow:5000
+    model_registry_name: LocationRetrievalModel
+
+  pools:
+    - pool_name: dbt_pool
+      pool_slot: 2
+      pool_description: Pool for dbt tasks
+    - pool_name: ml_pool
+      pool_slot: 1
+      pool_description: Pool for ML training tasks

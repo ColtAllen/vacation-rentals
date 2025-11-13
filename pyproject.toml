@@ -7,22 +7,22 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "vacation_rentals"
 version = "0.1.0"
-description = "Intelligent Location Retrieval for Vacation Rentals using MLX"
+description = "Production ML Pipeline for Vacation Rental Location Retrieval with Airflow, dbt, PyTorch, and MLflow"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [
     {name = "Vacation Rentals Team"}
 ]
-keywords = ["machine-learning", "reinforcement-learning", "mlx", "vacation-rentals", "search"]
+keywords = ["machine-learning", "reinforcement-learning", "pytorch", "airflow", "dbt", "mlflow", "vacation-rentals", "mlops"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
 ]
 
 [tool.black]
@@ -51,7 +51,7 @@ extend-exclude = '''
 profile = "black"
 line_length = 100
 skip_gitignore = true
-known_first_party = ["src"]
+known_first_party = ["ml", "airflow"]
 skip = ["data", "models", "reports", "notebooks"]
 
 [tool.flake8]
@@ -68,16 +68,14 @@ exclude = [
 ]
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.10"
 warn_return_any = true
 warn_unused_configs = true
 ignore_missing_imports = true
 no_strict_optional = true
 warn_unused_ignores = true
 exclude = [
-    "tests/",
     "notebooks/",
-    "scripts/",
     "data/",
     "models/",
     "reports/",
@@ -85,14 +83,14 @@ exclude = [
 
 [tool.pytest.ini_options]
 minversion = "7.0"
-addopts = "-ra -q --strict-markers --cov=src --cov-report=html --cov-report=term"
-testpaths = ["tests"]
+addopts = "-ra -q --strict-markers --cov=ml --cov-report=html --cov-report=term"
+testpaths = ["ml/tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 
 [tool.coverage.run]
-source = ["src"]
+source = ["ml"]
 omit = [
     "*/tests/*",
     "*/test_*.py",
@@ -113,7 +111,7 @@ exclude_lines = [
 ]
 
 [tool.bandit]
-exclude_dirs = ["tests", "data", "models", "reports", "notebooks"]
+exclude_dirs = ["data", "models", "reports", "notebooks"]
 skips = ["B101", "B601"]
 
 [tool.pydocstyle]

@@ -1,226 +1,290 @@
-# Quickstart Guide
+# Quick Start Guide
 
-Get started with the Location Retrieval project in 5 minutes!
+Get up and running with the Vacation Rentals ML Pipeline in **15 minutes**.
 
 ## Prerequisites
 
-- macOS with Apple Silicon (M1/M2/M3/M4)
-- Python 3.9 or higher
-- Inside Airbnb data already in `data/raw/`
+- **Python 3.10+**
+- **Docker Desktop** (running)
+- **8GB+ RAM**
+- **10GB+ free disk space**
 
-## Installation
+## Step-by-Step Setup
+
+### 1. Install Astro CLI
 
 ```bash
-# Navigate to project directory
+# macOS
+brew install astro
+
+# Or via pip
+pip install astro-cli
+
+# Verify installation
+astro version
+```
+
+### 2. Clone and Navigate
+
+```bash
 cd /Users/coltallen/Projects/vacation_rentals
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Install pre-commit hooks (recommended for development)
-make precommit
-
-# Verify MLX installation
-python -c "import mlx.core as mx; print('✓ MLX installed')"
 ```
 
-## Run Complete Pipeline
-
-### Option 1: One Command (Recommended)
+### 3. Start Services
 
 ```bash
-make pipeline
+# Start Airflow + MLflow
+astro dev start
+
+# This will:
+# - Build Docker images
+# - Start Airflow (webserver, scheduler, database)
+# - Start MLflow tracking server
+# - Mount your code as volumes
 ```
 
-This runs everything:
+Wait for services to be ready (~2-3 minutes on first run).
 
-1. Generates synthetic dataset
-2. Trains the model
-3. Evaluates performance
-4. Simulates daily retraining
-5. Creates visualizations
+### 4. Access UIs
 
-### Option 2: Step by Step
+Open in your browser:
+
+- **Airflow**: <http://localhost:8080>
+  - Username: `admin`
+  - Password: `admin`
+
+- **MLflow**: <http://localhost:5000>
+
+### 5. Prepare Data
 
 ```bash
-# 1. Generate dataset
-make data
+# If you have Inside Airbnb data:
+# 1. Download listings.csv.gz and reviews.csv.gz
+# 2. Place them in data/raw/
 
-# 2. Train model
-make train
-
-# 3. Evaluate
-make evaluate
-
-# 4. Simulate RL loop
-make simulate
+# For Munich:
+cd data/raw
+wget http://data.insideairbnb.com/germany/bv/munich/2024-09-24/data/listings.csv.gz
+wget http://data.insideairbnb.com/germany/bv/munich/2024-09-24/data/reviews.csv.gz
 ```
 
-### Option 3: Python Scripts Directly
+### 6. Run Data Pipeline
+
+In Airflow UI (<http://localhost:8080>):
+
+1. Navigate to **DAGs**
+2. Find `data_pipeline`
+3. Click the **▶️ Play** button to trigger it
+4. Monitor progress in **Graph** view
+
+Or via CLI:
 
 ```bash
-# Complete pipeline
-python scripts/run_full_pipeline.py
-
-# Or individual steps
-python scripts/generate_dataset.py
-python src/training/train.py
-python src/evaluation/metrics.py
-python src/training/daily_retrain.py
+astro dev run dags trigger data_pipeline
 ```
 
-## Explore Results
+Wait for completion (~5-10 minutes depending on data size).
 
-### Check Outputs
+### 7. Run Training Pipeline
+
+In Airflow UI:
+
+1. Find `ml_training_pipeline`
+2. Trigger it
+
+Or via CLI:
 
 ```bash
-# View model weights
-ls -lh models/
-
-# View evaluation results
-cat models/evaluation_results.json | python -m json.tool
-
-# View figures
-open reports/figures/
+astro dev run dags trigger ml_training_pipeline
 ```
 
-### Run Interactive Notebook
+Wait for completion (~10-20 minutes for training).
+
+### 8. View Results
+
+#### MLflow UI
+
+1. Go to <http://localhost:5000>
+2. Click **Experiments** → `location_retrieval`
+3. View metrics, parameters, and artifacts
+4. Check **Models** for registered model
+
+#### Airflow Logs
+
+1. Go to <http://localhost:8080>
+2. Click on DAG → Task → Logs
+3. See detailed execution logs
+
+### 9. Explore RL Demo
 
 ```bash
-make notebook
-# Opens: notebooks/exploratory/01_data_exploration.py
+# Install Jupyter
+pip install jupyter
+
+# Start notebook
+cd notebooks
+jupyter notebook rl_demonstration.ipynb
 ```
 
-### Run Tests
+Follow the notebook to see:
+
+- Monte Carlo Dropout in action
+- UCB exploration strategy
+- Visualization of uncertainty
+
+## What's Next?
+
+### Development Workflow
 
 ```bash
-make test
-# Runs all unit tests with coverage report
+# Make changes to code
+vim ml/models/location_model.py
+
+# Restart Airflow (if needed)
+astro dev restart
+
+# View logs
+astro dev logs
+
+# Stop services
+astro dev stop
+
+# Start again
+astro dev start
 ```
 
-## Expected Results
+### Run dbt Directly
 
-### Training
+```bash
+# Enter Airflow container
+astro dev bash
 
-- **Epochs**: ~30-50 (with early stopping)
-- **Time**: ~5-10 minutes on M1/M2
-- **Final Loss**: ~0.001-0.005
-
-### Evaluation
-
-- **Booking Recall**: >70%
-- **Mean Area**: 10-50 km²
-- **Calibration (1σ)**: ~65-70%
-
-### Files Generated
-
+# Inside container:
+cd /usr/local/airflow/dbt
+dbt run --models staging
+dbt test
+dbt docs generate
+dbt docs serve
 ```
-data/processed/
-├── munich_train.parquet    (~14,000 samples)
-├── munich_val.parquet      (~3,000 samples)
-└── munich_test.parquet     (~3,000 samples)
 
-models/
-├── location_retrieval_model.npz
-├── training_history.json
-├── evaluation_results.json
-└── retraining_history.json
+### Test PyTorch Model Locally
 
-reports/figures/
-├── training_history.png
-├── retraining_history.png
-└── example_prediction.png
+```bash
+# Outside container:
+python ml/models/location_model.py
+python ml/models/mc_dropout.py
+python ml/models/ucb_exploration.py
+```
+
+### Trigger Training with Custom Parameters
+
+```python
+# Python API
+from ml.training.train_with_mlflow import train_model
+
+model = train_model(
+    train_path="data/features/train.parquet",
+    val_path="data/features/val.parquet",
+    max_epochs=50,
+    batch_size=64,
+    learning_rate=1e-3,
+)
 ```
 
 ## Troubleshooting
 
-### Import Errors
+### Services won't start
 
 ```bash
-# Make sure src is in PYTHONPATH
-export PYTHONPATH="${PYTHONPATH}:$(pwd)/src"
+# Check Docker is running
+docker ps
+
+# Reset Astro
+astro dev kill
+astro dev start
 ```
 
-### MLX Not Found
+### DAG not showing up
 
 ```bash
-# Reinstall MLX
-pip install --upgrade mlx
+# Refresh DAGs
+astro dev run dags list-import-errors
+
+# Check logs
+astro dev logs --scheduler
 ```
 
-### Memory Issues
+### Out of memory
 
 ```bash
-# Reduce batch size in src/training/train.py
-# Change: batch_size=256 → batch_size=128
+# In docker-compose.override.yml, reduce:
+# - Airflow workers
+# - MLflow memory limits
+# - PyTorch batch size
 ```
 
-### Data Not Found
+### dbt errors
 
 ```bash
-# Check data files exist
-ls -lh data/raw/
-# Should see: listings_munich.csv.gz, reviews_munich.csv.gz
+# Check DuckDB connection
+astro dev bash
+cd /usr/local/airflow/dbt
+dbt debug
 ```
 
-## Customization
+### Model not found in MLflow
 
-### Change City
+```bash
+# Check MLflow is running
+curl http://localhost:5000/health
 
-```python
-# In src/data/load_data.py, update paths:
-data_path = Path(...) / "data" / "raw" / "listings_paris.csv.gz"
+# Check experiments
+curl http://localhost:5000/api/2.0/mlflow/experiments/list
 ```
 
-### Adjust Model Size
+## Common Commands
 
-```python
-# In src/models/location_model.py:
-model = LocationRetrievalModel(
-    hidden_dim=128,  # Smaller model
-    dropout_rate=0.3  # Less regularization
-)
-```
+```bash
+# Astro CLI
+astro dev start          # Start all services
+astro dev stop           # Stop all services
+astro dev restart        # Restart services
+astro dev kill           # Kill and remove containers
+astro dev bash           # Enter Airflow container
+astro dev logs           # View logs
+astro dev pytest         # Run tests
 
-### Tune Exploration
+# Airflow
+astro dev run dags list                      # List DAGs
+astro dev run dags trigger data_pipeline     # Trigger DAG
+astro dev run dags test data_pipeline        # Test DAG
+astro dev run tasks test <dag_id> <task_id>  # Test task
 
-```python
-# In src/models/ucb_exploration.py:
-ucb = compute_ucb_area(mean, std, exploration_factor=3.0)  # More exploration
+# dbt (inside container)
+dbt run                  # Run all models
+dbt test                 # Run all tests
+dbt docs generate        # Generate documentation
+dbt docs serve           # Serve documentation
 ```
 
 ## Next Steps
 
-1. **Analyze Results**: Review evaluation metrics and figures
-2. **Experiment**: Try different hyperparameters
-3. **Extend**: Add more cities or features
-4. **Deploy**: Build API with FastAPI (future work)
+1. **Read the Architecture**: See `MIGRATION_PLAN.md`
+2. **Explore Code**: Browse `ml/`, `dbt/`, `airflow/dags/`
+3. **Modify Models**: Edit dbt SQL or PyTorch code
+4. **Add Tests**: Create new tests in `ml/tests/`
+5. **Customize DAGs**: Adjust schedules and parameters
+6. **Deploy**: Follow `README_NEW_ARCHITECTURE.md` for deployment
 
-## Quick Commands Reference
+## Support
 
-```bash
-make help        # Show all commands
-make install     # Install dependencies
-make precommit   # Install pre-commit hooks
-make format      # Format code (black + isort)
-make lint        # Run linting checks
-make data        # Generate dataset
-make train       # Train model
-make evaluate    # Evaluate model
-make simulate    # Run RL simulation
-make pipeline    # Run everything
-make test        # Run tests
-make notebook    # Open interactive notebook
-make clean       # Clean generated files
-```
-
-## Getting Help
-
-- Check `README.md` for detailed documentation
-- Review `IMPLEMENTATION_SUMMARY.md` for technical details
-- Run tests to verify everything works: `make test`
-- Open an issue on GitHub for bugs
+- **Documentation**: `docs/` folder
+- **Examples**: `notebooks/` folder
+- **Issues**: GitHub Issues
+- **Community**: Airflow Slack, dbt Slack
 
 ---
 
-**Ready to go!** Run `make pipeline` to get started. 🚀
+## Enjoy Building
+
+Enjoy building with Airflow + dbt + PyTorch + MLflow! 🚀

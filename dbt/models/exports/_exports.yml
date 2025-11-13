@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: exp_train
+    description: Training set exported to Parquet
+    config:
+      tags: ['exports', 'ml', 'train']
+
+  - name: exp_val
+    description: Validation set exported to Parquet
+    config:
+      tags: ['exports', 'ml', 'val']
+
+  - name: exp_test
+    description: Test set exported to Parquet
+    config:
+      tags: ['exports', 'ml', 'test']

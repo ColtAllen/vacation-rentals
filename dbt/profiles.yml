@@ -1,0 +1,34 @@
+# dbt profiles configuration for DuckDB
+
+vacation_rentals:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /data/processed/vacation_rentals.duckdb
+      extensions:
+        - spatial
+        - httpfs
+        - parquet
+      settings:
+        threads: 4
+        memory_limit: 4GB
+        temp_directory: /tmp/duckdb
+      attach:
+        - path: /data/processed/features.duckdb
+          alias: features_db
+
+    prod:
+      type: duckdb
+      path: /data/processed/vacation_rentals_prod.duckdb
+      extensions:
+        - spatial
+        - httpfs
+        - parquet
+      settings:
+        threads: 8
+        memory_limit: 8GB
+        temp_directory: /tmp/duckdb
+      attach:
+        - path: /data/processed/features_prod.duckdb
+          alias: features_db

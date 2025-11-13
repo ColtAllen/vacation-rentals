@@ -1,0 +1,5 @@
+# System packages for Astro Runtime
+# Installed via apt-get in Dockerfile
+
+build-essential
+git

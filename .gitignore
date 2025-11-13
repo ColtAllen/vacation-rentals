@@ -46,8 +46,16 @@ data/raw/*
 
 # Model files
 models/*.npz
+models/*.pth
+models/*.ckpt
 models/*.json
 !models/.gitkeep
+
+# MLflow
+mlflow/mlruns/
+mlflow/mlartifacts/
+mlruns/
+mlartifacts/
 
 # Reports
 reports/figures/*
@@ -63,13 +71,30 @@ htmlcov/
 
 # Logs
 *.log
+logs/
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+airflow/webserver_config.py
+.airflow_db_initialised
+
+# Astro
+.astro/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
 
 # OS
 .DS_Store
 Thumbs.db
 
-# MLX specific
-*.metal
+# DuckDB
+*.duckdb
+*.duckdb.wal
 
 # Temporary files
 test_*.png
@@ -77,3 +102,7 @@ test_*.png
 
 # Pre-commit
 .pre-commit-config.yaml.backup
+
+# Environment
+.env
+.env.local

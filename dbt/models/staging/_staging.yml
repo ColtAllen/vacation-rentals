@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_listings
+    description: Cleaned and standardized listings data
+    columns:
+      - name: listing_id
+        description: Unique listing identifier
+        tests:
+          - unique
+          - not_null
+      - name: latitude
+        description: Listing latitude (validated)
+        tests:
+          - not_null
+      - name: longitude
+        description: Listing longitude (validated)
+        tests:
+          - not_null
+      - name: price_per_night
+        description: Nightly price in EUR (cleaned)
+        tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              min_value: 10
+              max_value: 10000
+      - name: geom
+        description: PostGIS geometry point
+
+  - name: stg_reviews
+    description: Cleaned and standardized reviews data
+    columns:
+      - name: listing_id
+        description: Listing identifier
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_listings')
+              field: listing_id
+      - name: reviewer_id
+        description: Reviewer identifier
+        tests:
+          - not_null
+      - name: review_date
+        description: Date of review
+        tests:
+          - not_null
